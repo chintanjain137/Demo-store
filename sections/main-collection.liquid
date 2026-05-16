@@ -1,7 +1,7 @@
 
 
 <script
-  src="{{ 'results-list.js' | asset_url }}"
+  src="{{ 'featured-products-list.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
@@ -29,6 +29,8 @@
   style="--padding-block-start: {{ section.settings.padding-block-start }}px; --padding-block-end: {{ section.settings.padding-block-end }}px;"
   section-id="{{ section.id }}"
   infinite-scroll="{{ section.settings.enable_infinite_scroll }}"
+  featured-tag="featured"
+  max-featured-products="0"
 >
   {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
@@ -42,7 +44,7 @@
       results_size: collection.products_count
     %}
 
-    {% assign products_per_page = 24 %}
+    {% assign products_per_page = 20 %}
 
     {% if section.settings.enable_infinite_scroll == false %}
       {% assign products_per_page = section.settings.products_per_page %}
@@ -51,11 +53,16 @@
     {% paginate collection.products by products_per_page %}
       {% capture children %}
         {% for product in collection.products %}
+          {% assign is_featured = false %}
+          {% if product.tags contains 'featured' %}
+            {% assign is_featured = true %}
+          {% endif %}
           <li
             id="{{ section.id }}-{{ product.id }}"
             class="product-grid__item product-grid__item--{{ forloop.index0 }}"
             data-page="{{ paginate.current_page }}"
             data-product-id="{{ product.id }}"
+            {% if is_featured %}data-featured="true"{% endif %}
             ref="cards[]"
           >
             {% # theme-check-disable %}
